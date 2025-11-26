@@ -6,8 +6,5 @@ module.exports = (() => {
 
   // Attach external routes
   router.use("/external", externalRoutes);
-
-
-
   return router;
 })();

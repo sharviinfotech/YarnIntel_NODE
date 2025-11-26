@@ -1,4 +1,5 @@
-const { machinesensor, machinesensorcount, ppSchema, ppcount } = require('../models/userCreationModel');
+const { machinesensor, machinesensorcount, ppSchema, ppcount,  cottonstockentrycount,
+  cottonstockentrycreation  } = require('../models/userCreationModel');
 
 
 function getFormattedDateTime() {
@@ -20,8 +21,9 @@ function getFormattedDateTime() {
 }
 module.exports = (() => {
   const express = require('express');
+  
   const router = express.Router();
-  const firebaseService = require('../config/firebaseService');
+  
   const axios = require("axios");
   const https = require("https");
   const config = require("../config/apiConfig");
@@ -61,33 +63,7 @@ module.exports = (() => {
     return `Basic ${token}`;
   };
   return {
-    getMotorsLogsData: async (req, res) => {
-      try {
-        const data = await firebaseService.getMotorLogs();
-
-        if (!data || data.length === 0) {
-          return res.status(200).json({
-            message: "No Data Available",
-            data: [],
-            status: 200
-          })
-
-        }
-
-        res.status(200).json({
-          message: "Data Fetched Successfully",
-          data: data,
-          status: 200
-        })
-
-      } catch (error) {
-        res.status(500).json({
-          message: "Failed to Fetch Data"
-        })
-
-      }
-
-    },
+   
 
     machinesensorSave: async (req, res) => {
       // console.log("newCompanyCreation ", req, res)
@@ -486,7 +462,105 @@ module.exports = (() => {
           error: error.message
         });
       }
+    },
+   cottonstockentrySave: async (req, res) => {
+    console.log("cottonstockentrySave request received");
+    console.log("Request body:", req.body);
+    
+    try {
+      // Destructure from req.body, not req
+      const { 
+        NatureofTransaction,
+        CompanyName,
+        Postingdate,
+        productCode,
+        productName,
+        StationName,
+        SLock,
+        Quantity,
+        value,
+        Lot,
+        sci,
+        micff,
+        mat,
+        len,
+        unf,
+        sfi,
+        str,
+        elg,
+        rd,
+        b,
+        trash,
+        moisture,
+        neps_t,
+        bales,
+        kgs,
+        uom
+      } = req.body;
+
+      // Use the model directly, not this.
+      const counter = await cottonstockentrycount.findOneAndUpdate(
+        { name: "cottonstockentryUniqueId" },
+        { $inc: { value: 1 } },
+        { new: true, upsert: true, setDefaultsOnInsert: true }
+      );
+      
+      const cottonstockentryUniqueId = counter.value;
+      console.log("cottonstockentryUniqueId:", cottonstockentryUniqueId);
+
+      // Create new document
+      const Payload = new cottonstockentrycreation({
+        NatureofTransaction,
+        CompanyName,
+        Postingdate,
+        productCode,
+        productName,
+        StationName,
+        SLock,
+        Quantity,
+        value,
+        Lot,
+        sci,
+        micff,
+        mat,
+        len,
+        unf,
+        sfi,
+        str,
+        elg,
+        rd,
+        b,
+        trash,
+        moisture,
+        neps_t,
+        bales,
+        kgs,
+        uom,
+        cottonstockentryUniqueId
+      });
+
+      // Save to database
+      const storedData = await Payload.save();
+
+      res.status(200).json({
+        message: "Created Successfully",
+        status: 200,
+        data: storedData,
+        cottonstockentryUniqueId // Fixed: was machinesensorUniqueId
+      });
+
+    } catch (error) {
+      console.error("Error in cottonstockentrySave:", error);
+      res.status(500).json({
+        message: "Failed to Save",
+        status: 500,
+        error: error.message
+      });
     }
+  },
+
+ 
+   
 
 
 

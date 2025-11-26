@@ -4,7 +4,7 @@ module.exports = (() => {
   const externalApiHandler = require("../handlers/externalApiHandler");
 
   
-  router.get('/Iot_Fetch_Data/MotorsLogs',externalApiHandler.getMotorsLogsData);
+ 
 
 
 router.post('/Smart_Factory/SaveMachineSensor',externalApiHandler.machineSensor);
@@ -16,6 +16,8 @@ router.post('/Smart_Factory/Global_Delete',externalApiHandler.globalDelete);
 router.post('/SAP_API/COOIS_Operation',externalApiHandler.cooisOperation);
 
 router.post('/Smart_Factory/SaveProductionPlanning',externalApiHandler.ppSave);
+
+router.post('/cottonstockentrysave', externalApiHandler.cottonstockSave);
 
   return router;
 })();
