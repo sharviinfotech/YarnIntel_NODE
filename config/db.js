@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-const uri = "mongodb+srv://paramesh:do7zSGvCunwKJORR@cluster0.e4oz0ms.mongodb.net/Smart_Factory";
+const uri = "mongodb+srv://paramesh:do7zSGvCunwKJORR@cluster0.e4oz0ms.mongodb.net/YarnIntel";
 // const uri = "mongodb://SharviDb:Sharvi%401234@192.168.1.4:27017/Invoice?authSource=admin&ssl=false";
 
 const connectDB = async () => {

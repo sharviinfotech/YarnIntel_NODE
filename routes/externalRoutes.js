@@ -17,7 +17,7 @@ router.post('/SAP_API/COOIS_Operation',externalApiHandler.cooisOperation);
 
 router.post('/Smart_Factory/SaveProductionPlanning',externalApiHandler.ppSave);
 
-router.post('/cottonstockentrysave', externalApiHandler.cottonstockSave);
+router.post('/YarnIntel/cottonstockentrysave', externalApiHandler.cottonstockSave);
 
   return router;
 })();

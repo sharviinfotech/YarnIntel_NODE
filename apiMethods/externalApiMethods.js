@@ -63,407 +63,8 @@ module.exports = (() => {
     return `Basic ${token}`;
   };
   return {
-   
-
-    machinesensorSave: async (req, res) => {
-      // console.log("newCompanyCreation ", req, res)
-      console.log("newCompanyCreation request received", req);
-      try {
-
-        const { machine, sensor } = req;
-
-        const counter = await machinesensorcount.findOneAndUpdate(
-          { name: "machinesensorUniqueId" },
-          { $inc: { value: 1 } },
-          { new: true, upsert: true, setDefaultsOnInsert: true }
-        );
-        const machinesensorUniqueId = counter.value;
-        console.log("machinesensorUniqueId", machinesensorUniqueId);
-        const Payload = new machinesensor({
-          machine,
-          sensor,
-          machinesensorUniqueId
-        })
-
-        const storedData = await Payload.save()
-
-        res.status(200).json({
-          message: "Created Successfully",
-          status: 200,
-          data: storedData,
-          machinesensorUniqueId
-        })
-
-      } catch (error) {
-        console.error("Error in ::", error);
-        res.status(500).json({
-          message: "Failed to Save",
-          status: 500,
-          error: error.message
-        })
-      }
-    },
-    machinesensorUpdate: async (req, res) => {
-      console.log("req.params:", req.params, "req.body:", req);
-
-      try {
-        const machinesensorUniqueId = Number(req.machinesensorUniqueId); // Convert to number
-        if (isNaN(machinesensorUniqueId)) {
-          return res.status(400).json({
-            message: "Invalid Customer ID",
-            status: 400
-          });
-        }
-
-        const updateObj = req;
-        console.log("companyUniqueId:", machinesensorUniqueId);
-        console.log("updateObj:", updateObj);
-
-        const updateUserObj = await machinesensor.findOneAndUpdate(
-          { machinesensorUniqueId: machinesensorUniqueId },
-          { $set: updateObj },
-          { new: true, runValidators: true }
-        );
-
-        console.log("updateUserObj:", updateUserObj);
-
-        if (!updateUserObj) {
-          return res.status(404).json({
-            message: "Not found based on given Id",
-            status: 404
-          });
-        }
-
-        res.status(200).json({
-          message: "Data Updated Successfully",
-          status: 200,
-          updatedList: updateUserObj
-        });
-
-      } catch (error) {
-        console.error("Error updating company:", error);
-        res.status(500).json({
-          message: "Failed to Update",
-          status: 500,
-          error: error.message
-        });
-      }
-    },
-    machinesensorList: async (req, res) => {
-      try {
-        const List = await machinesensor.find()
-
-        if (!List || List.length === 0) {
-          return res.status(200).json({
-            message: "No Data Available",
-            List: [],
-            status: 200
-          })
-
-        }
-
-        res.status(200).json({
-          message: "Data Fetched Successfully",
-          data: List,
-          status: 200
-        })
-
-      } catch (error) {
-        res.status(500).json({
-          message: "Failed to Fetch Data"
-        })
-
-      }
-
-    },
-
-    deleteGlobally: async (req, res) => {
-      try {
-        const { globalId, screenName } = req;
-        console.log("globalId", globalId, "typeOfTable", screenName)
-        if (!globalId || !screenName) {
-          return res.status(400).json({ message: "Missing required fields", status: 400 });
-        }
-
-        let deletedRecord;
-
-        switch (screenName) {
-          case "machinesensor":
-            deletedRecord = await machinesensor.findOneAndDelete({ machinesensorUniqueId: globalId });
-            break;
-          case "customer":
-            deletedRecord = await customerCreation.findOneAndDelete({ customerUniqueId: globalId });
-            break;
-
-          default:
-            return res.status(400).json({ message: "Invalid table type", status: 400 });
-        }
-        console.log("deletedRecord", deletedRecord)
-
-        if (!deletedRecord) {
-          return res.status(404).json({ message: "Record not found", status: 404 });
-        }
-
-        res.status(200).json({ message: "Record deleted successfully", status: 200 });
-      } catch (error) {
-        console.error("Error in deleteGlobally:", error);
-        res.status(500).json({ message: "Deletion failed", status: 500, error: error.message });
-      }
-    },
-
-
-
-
-
-
-
-
-
-    // sap api integration starts here 
-
-    getProductionPlanning: async (body, res) => {
-      try {
-        console.log(
-          "cooisoperation",
-          JSON.stringify(body, null, 2)
-        );
-        const response = await sapAxios.post(
-          config.ThirdParty_COOISOperations,
-          body,
-          {
-            headers: {
-              Authorization: getAuthHeader()
-            }
-          }
-        );
-        console.log(
-          "coois operations:",
-          JSON.stringify(response.data, null, 2)
-        );
-        res.json(response.data);
-      } catch (error) {
-        handleAxiosError(error, "coois operations");
-        res.status(500).json({ error: "Failed to process Post request" });
-      }
-    },
-    // pp
-    //  productionPlanningSave: async (req, res) => {
-    //   // console.log("newCompanyCreation ", req, res)
-    //   console.log("newCompanyCreation request received", req);
-    //   try {
-
-    //     const {productionPlanningUniqueId, productionOrderNumber,activity,productName,productDes,workCenterOrMachine,sensor,operationDes,quantity,unit,startDate,endDate,shifts,supervisorName,status,createdUser } = req;
-
-    //     // const counter = await ppcount.findOneAndUpdate(
-    //     //   { name: "productionPlanningUniqueId" },
-    //     //   { $inc: { value: 1 } },
-    //     //   { new: true, upsert: true, setDefaultsOnInsert: true }
-    //     // );
-    //     // const productionPlanningUniqueId = counter.value;
-    //     // const productionPlanningUniqueId = productionOrderNumber+activity;
-    //     console.log("productionPlanningUniqueId", productionPlanningUniqueId);
-
-    //     let createdDateAndTime = getFormattedDateTime()
-    //     const Payload = new ppSchema({
-    //       productionOrderNumber,
-    //       activity,productName,
-    //       productDes,
-    //       workCenterOrMachine,
-    //       sensor,
-    //       operationDes,
-    //       quantity,
-    //       unit,
-    //       startDate,
-    //       endDate,
-    //       shifts,
-    //       supervisorName,
-    //       status,
-    //       createdDateAndTime,
-    //       createdUser,
-    //       productionPlanningUniqueId
-    //     })
-
-    //     const storedData = await Payload.save()
-
-    //     res.status(200).json({
-    //       message: "Created Successfully",
-    //       status: 200,
-    //       data: storedData,
-    //       productionPlanningUniqueId
-    //     })
-
-    //   } catch (error) {
-    //     console.error("Error in ::", error);
-    //     res.status(500).json({
-    //       message: "Failed to Save",
-    //       status: 500,
-    //       error: error.message
-    //     })
-    //   }
-    // },
-    // productionPlanningSave: async (req, res) => {
-    //   try {
-
-    //     const items = req; // <-- receive array
-    //     console.log("req.body",req)
-    //     if (!Array.isArray(items)) {
-    //       return res.status(400).json({ message: "Input must be an array" });
-    //     }
-
-    //     let savedItems = [];
-
-    //     for (const item of items) {
-
-    //       const {
-    //         productionPlanningUniqueId,
-    //         productionOrderNumber,
-    //         activity,
-    //         productName,
-    //         productDes,
-    //         workCenterOrMachine,
-    //         sensor,
-    //         operationDes,
-    //         quantity,
-    //         unit,
-    //         startDate,
-    //         endDate,
-    //         shifts,
-    //         supervisorName,
-    //         status,
-    //         createdUser
-    //       } = item;
-
-    //       // Auto-generate date & time
-    //       const createdDateAndTime = getFormattedDateTime();
-
-    //       const Payload = new ppSchema({
-    //         productionPlanningUniqueId,
-    //         productionOrderNumber,
-    //         activity,
-    //         productName,
-    //         productDes,
-    //         workCenterOrMachine,
-    //         sensor,
-    //         operationDes,
-    //         quantity,
-    //         unit,
-    //         startDate,
-    //         endDate,
-    //         shifts,
-    //         supervisorName,
-    //         status,
-    //         createdDateAndTime,
-    //         createdUser
-    //       });
-
-    //       const storedData = await Payload.save();
-    //       savedItems.push(storedData);
-    //     }
-
-    //     res.status(200).json({
-    //       message: "Saved Successfully",
-    //       status: 200,
-    //       data: savedItems
-    //     });
-
-    //   } catch (error) {
-    //     console.error("Error in Save:", error);
-    //     res.status(500).json({
-    //       message: "Failed to Save",
-    //       status: 500,
-    //       error: error.message
-    //     });
-    //   }
-    // }
-    productionPlanningSave: async (req, res) => {
-      try {
-
-        const items = req.body;   // ✅ FIXED
-        console.log("req.body", req.body, req)
-
-        if (!Array.isArray(items)) {
-          return res.status(400).json({ message: "Input must be an array" });
-        }
-
-        let validationErrors = [];
-
-        for (const item of items) {
-
-          const requiredFields = [
-            "productionPlanningUniqueId",
-            "productionOrderNumber",
-            "activity",
-            "productName",
-            "productDes",
-            "workCenterOrMachine",
-            "sensor",
-            "operationDes",
-            "quantity",
-            "unit",
-            "startDate",
-            "endDate",
-            "shifts",
-            "supervisorName",
-            "createdUser"
-          ];
-
-          const missing = requiredFields.filter(field => !item[field]);
-
-          if (missing.length > 0) {
-            validationErrors.push({
-              orderNumberAndActivity: item.productionPlanningUniqueId,
-              message: `Missing fields: ${missing.join(", ")}`
-            });
-          }
-        }
-
-        if (validationErrors.length > 0) {
-          return res.status(200).json({
-            message: "Validation Failed",
-            status: 500,
-            errors: validationErrors
-          });
-        }
-
-        let savedItems = [];
-        for (const item of items) {
-
-          const createdDateAndTime = getFormattedDateTime();
-
-          const Payload = new ppSchema({
-            ...item,
-            createdDateAndTime
-          });
-
-          const storedData = await Payload.save();
-          savedItems.push(storedData);
-        }
-
-        res.status(200).json({
-          message: "Saved Successfully",
-          status: 200,
-          data: savedItems
-        });
-
-      } catch (error) {
-        console.error("Error in Save:", error);
-
-        if (error.code === 11000) {
-          return res.status(409).json({
-            message: "Duplicate Entry Error",
-            status: 409,
-            error: `Duplicate value for: ${JSON.stringify(error.keyValue)}`
-          });
-        }
-
-        res.status(500).json({
-          message: "Failed to Save",
-          status: 500,
-          error: error.message
-        });
-      }
-    },
-   cottonstockentrySave: async (req, res) => {
+  
+   cottonstockentrySaveBakup: async (req, res) => {
     console.log("cottonstockentrySave request received");
     console.log("Request body:", req.body);
     
@@ -558,6 +159,58 @@ module.exports = (() => {
       });
     }
   },
+
+      cottonstockentrySave: async (req, res) => {
+            try {
+                const items = Array.isArray(req.body) ? req.body : [req.body];
+
+                const invCounter = await cottonstockentrycount.findOneAndUpdate(
+                    { name: "cottonstockentryUniqueId" },
+                    { $inc: { value: 1 } },
+                    { new: true, upsert: true, setDefaultsOnInsert: true }
+                );
+                const cottonstockentryUniqueId = invCounter.value;
+
+                let results = [];
+
+                for (let i = 0; i < items.length; i++) {
+
+                    const itemCounter = await cottonstockentrycount.findOneAndUpdate(
+                        { name: "itemUniqueId" },
+                        { $inc: { value: 1 } },
+                        { new: true, upsert: true, setDefaultsOnInsert: true }
+                    );
+
+                    const itemNumber = itemCounter.value;
+                    const itemUniqueId = "ID" + itemNumber.toString().padStart(3, "0");
+
+                    const payload = new cottonstockentrycreation({
+                        ...items[i],
+                        cottonstockentryUniqueId,  // SAME for the batch
+                        itemUniqueId,     // UNIQUE for each item
+                        partialDelete: ""
+                    });
+
+                    const stored = await payload.save();
+                    results.push(stored);
+                }
+
+                return res.status(200).json({
+                    message: "Stock Entry Created Successfully",
+                    status: 200,
+                    data: results,
+                    cottonstockentryUniqueId
+                });
+
+            } catch (error) {
+                console.error(error);
+                return res.status(500).json({
+                    message: "Failed to Save",
+                    status: 500,
+                    error: error.message
+                });
+            }
+        },
 
  
    
